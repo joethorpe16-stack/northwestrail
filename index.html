@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Dawson Household Timetable</title>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html, body {
+            width:100%;
+            min-height:100%;
+            background:#070707;
+            color:#ffad26;
+            font-family:Arial,Helvetica,sans-serif;
+        }
+
+        body { overflow-x:hidden; }
+
+        .board {
+            width:97%;
+            min-height:96vh;
+            padding:1%;
+            margin:auto;
+        }
+
+        header {
+            min-height:65px;
+            border-bottom:3px solid #c86b0a;
+            overflow:hidden;
+            padding-bottom:5px;
+        }
+
+        .header-image {
+            float:left;
+            width:55px;
+            height:55px;
+            margin:4px 10px 0 0;
+            object-fit:contain;
+        }
+
+        .brand {
+            float:left;
+            font-size:27px;
+            font-weight:bold;
+            letter-spacing:2px;
+            padding-top:12px;
+            color:#ffb12b;
+        }
+
+        .clockbox { float:right; text-align:right; }
+        .clock { font-size:32px; font-weight:bold; }
+        .date { color:#bca27b; font-size:12px; }
+
+        .stations {
+            display:table;
+            width:100%;
+            margin-top:8px;
+            border-spacing:3px;
+        }
+
+        .station {
+            display:table-cell;
+            width:25%;
+            padding:12px 2px;
+            border:1px solid #8c5418;
+            background:#211a11;
+            color:#ffad26;
+            font-size:14px;
+            font-weight:bold;
+            text-align:center;
+        }
+
+        .station.active {
+            background:#b75b06;
+            color:white;
+        }
+
+        .subhead {
+            margin-top:7px;
+            padding:7px 9px;
+            background:#15120e;
+            border-left:5px solid #ffad26;
+            overflow:hidden;
+            min-height:34px;
+        }
+
+        .station-title {
+            float:left;
+            font-size:19px;
+            font-weight:bold;
+            padding-top:3px;
+        }
+
+        .mode-buttons {
+            float:left;
+            margin-left:10px;
+            white-space:nowrap;
+        }
+
+        .mode-button {
+            padding:5px 8px;
+            margin-right:3px;
+            border:1px solid #8c5418;
+            background:#211a11;
+            color:#ffad26;
+            font-size:10px;
+            font-weight:bold;
+        }
+
+        .mode-button.active {
+            background:#b75b06;
+            color:white;
+            border-color:#ffad26;
+        }
+
+        .feed {
+            float:right;
+            font-size:11px;
+            color:#b9a17c;
+            text-align:right;
+            max-width:38%;
+            padding-top:6px;
+        }
+
+        .feed-note {
+            clear:both;
+            padding-top:5px;
+            color:#b9a17c;
+            font-size:10px;
+        }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            table-layout:fixed;
+            margin-top:8px;
+        }
+
+        th {
+            background:#a95206;
+            color:white;
+            padding:9px 5px;
+            text-align:left;
+            font-size:13px;
+        }
+
+        td {
+            padding:10px 5px;
+            border-bottom:1px solid #49341c;
+            font-size:16px;
+            overflow:hidden;
+            word-wrap:break-word;
+        }
+
+        tr:nth-child(odd) { background:#0e0e0e; }
+        tr:nth-child(even) { background:#1a1712; }
+
+        td.time {
+            color:white;
+            font-size:20px;
+            font-weight:bold;
+        }
+
+        td.platform { text-align:center; }
+        .status { font-weight:bold; }
+        .on-time { color:#75dc8d; }
+        .delayed { color:#ffc04c; }
+        .cancelled { color:#ff6262; }
+        .unknown { color:#c0ad91; }
+
+        .reason {
+            display:block;
+            color:#c0ad91;
+            font-size:11px;
+            margin-top:3px;
+        }
+
+        .controls {
+            width:100%;
+            margin-top:8px;
+            overflow:hidden;
+        }
+
+        .control {
+            padding:10px 18px;
+            border:1px solid #8c5418;
+            background:#211a11;
+            color:#ffad26;
+            font-size:13px;
+            font-weight:bold;
+        }
+
+        .left { float:left; }
+        .right { float:right; }
+
+        .page {
+            text-align:center;
+            padding-top:10px;
+            color:#e6c28d;
+            font-weight:bold;
+        }
+
+        button:disabled { color:#66543c; }
+
+        .footer {
+            margin-top:10px;
+            border-top:1px solid #68400f;
+            padding-top:7px;
+            color:#987b53;
+            font-size:10px;
+            overflow:hidden;
+        }
+
+        .footer span:first-child { float:left; }
+        .footer span:last-child { float:right; }
+
+        .message {
+            text-align:center;
+            color:#ffcb70;
+            padding:25px 10px;
+            font-size:15px;
+        }
+
+        @media screen and (orientation:portrait) {
+            .board {
+                width:96%;
+                min-height:98vh;
+                padding:1%;
+            }
+
+            header { min-height:90px; }
+
+            .header-image {
+                width:45px;
+                height:45px;
+                margin-right:6px;
+            }
+
+            .brand {
+                font-size:17px;
+                letter-spacing:0;
+                padding-top:15px;
+                max-width:48%;
+            }
+
+            .clock { font-size:22px; }
+            .date { font-size:10px; }
+
+            .station {
+                font-size:10px;
+                padding:12px 1px;
+            }
+
+            .station-title { font-size:14px; }
+            .mode-buttons { margin-left:5px; }
+
+            .mode-button {
+                padding:4px 6px;
+                font-size:9px;
+                margin-right:1px;
+            }
+
+            .feed {
+                font-size:8px;
+                max-width:28%;
+            }
+
+            th {
+                font-size:10px;
+                padding:7px 2px;
+            }
+
+            td {
+                font-size:12px;
+                padding:8px 2px;
+            }
+
+            td.time { font-size:15px; }
+            .reason { font-size:9px; }
+
+            .control {
+                padding:9px 10px;
+                font-size:11px;
+            }
+
+            .footer { font-size:8px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="board">
+
+    <header>
+        <img src="dawson_household.jpg"
+             class="header-image"
+             alt="Dawson Household">
+
+        <div class="brand">Dawson Household Timetable</div>
+
+        <div class="clockbox">
+            <div class="clock" id="clock">--:--:--</div>
+            <div class="date" id="date">--</div>
+        </div>
+    </header>
+
+    <div class="stations">
+        <button class="station active" onclick="choose(0)">IRLAM</button>
+        <button class="station" onclick="choose(1)">OXFORD ROAD</button>
+        <button class="station" onclick="choose(2)">PICCADILLY</button>
+        <button class="station" onclick="choose(3)">STOCKPORT</button>
+    </div>
+
+    <div class="subhead">
+        <div class="station-title" id="stationTitle">IRLAM</div>
+
+        <div class="mode-buttons">
+            <button class="mode-button active"
+                    id="depButton"
+                    onclick="setBoardMode('departures')">DEP</button>
+
+            <button class="mode-button"
+                    id="arrButton"
+                    onclick="setBoardMode('arrivals')">ARR</button>
+        </div>
+
+        <div class="feed" id="feed">CONNECTING TO LIVE FEED</div>
+        <div class="feed-note" id="feedNote"></div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th width="13%" id="timeHeading">TIME</th>
+            <th width="35%" id="routeHeading">DESTINATION</th>
+            <th width="9%">PLAT</th>
+            <th width="43%">STATUS / REASON</th>
+        </tr>
+        </thead>
+
+        <tbody id="rows">
+        <tr>
+            <td colspan="4" class="message">
+                Connecting to live train information...
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="controls">
+        <button class="control left" id="prev"
+                onclick="pageBy(-1)" disabled>PREVIOUS</button>
+
+        <button class="control right" id="next"
+                onclick="pageBy(1)" disabled>NEXT</button>
+
+        <div class="page" id="pageLabel">PAGE 1 / 1</div>
+    </div>
+
+    <div class="controls">
+        <button class="control left" onclick="refreshNow()">REFRESH NOW</button>
+        <button class="control right" onclick="openSettings()">FEED INFO</button>
+    </div>
+
+    <div class="footer">
+        <span id="footerMode">LIVE DEPARTURES - TRAINi.ac</span>
+        <span>DAWSON HOUSEHOLD - VERSION 3.0</span>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+
+    var stations = [
+        { name:"Irlam", code:"IRL" },
+        { name:"Manchester Oxford Road", code:"MCO" },
+        { name:"Manchester Piccadilly", code:"MAN" },
+        { name:"Stockport", code:"SPT" }
+    ];
+
+    var selected = 0;
+    var page = 0;
+    var services = [];
+    var boardMode = "departures";
+    var loading = false;
+    var refreshTimer = null;
+    var lastUpdated = null;
+
+    function tick() {
+        var d = new Date();
+
+        document.getElementById("clock").innerHTML =
+            d.toLocaleTimeString("en-GB");
+
+        document.getElementById("date").innerHTML =
+            d.toLocaleDateString("en-GB");
+    }
+
+    setInterval(tick, 1000);
+    tick();
+
+    function setFeed(message) {
+        document.getElementById("feed").innerHTML = message;
+    }
+
+    function setNote(message) {
+        document.getElementById("feedNote").innerHTML = message;
+    }
+
+    function updateHeadings() {
+        var arrivals = boardMode === "arrivals";
+
+        document.getElementById("stationTitle").innerHTML =
+            stations[selected].name.toUpperCase();
+
+        document.getElementById("depButton").className =
+            arrivals ? "mode-button" : "mode-button active";
+
+        document.getElementById("arrButton").className =
+            arrivals ? "mode-button active" : "mode-button";
+
+        document.getElementById("timeHeading").innerHTML =
+            arrivals ? "ARRIVED" : "DEPARTS";
+
+        document.getElementById("routeHeading").innerHTML =
+            arrivals ? "TRAIN" : "DESTINATION";
+
+        document.getElementById("footerMode").innerHTML =
+            arrivals
+            ? "RECENT ACTUAL ARRIVALS - TRAINi.ac"
+            : "LIVE DEPARTURES - TRAINi.ac";
+    }
+
+    function choose(i) {
+        if (i < 0 || i >= stations.length) return;
+
+        selected = i;
+        page = 0;
+
+        var buttons = document.getElementsByClassName("station");
+
+        for (var n = 0; n < buttons.length; n++) {
+            buttons[n].className = "station";
+        }
+
+        buttons[i].className = "station active";
+
+        updateHeadings();
+        refreshNow();
+    }
+
+    function setBoardMode(mode) {
+        if (mode !== "arrivals" && mode !== "departures") return;
+        if (boardMode === mode) return;
+
+        boardMode = mode;
+        page = 0;
+
+        updateHeadings();
+        refreshNow();
+    }
+
+    function pageBy(n) {
+        var max = Math.max(0, Math.ceil(services.length / 6) - 1);
+
+        page = Math.max(0, Math.min(max, page + n));
+        render();
+    }
+
+    function getTime(value) {
+        if (!value) return "--:--";
+
+        var d = String(value);
+
+        if (d.length >= 16 && d.indexOf("T") !== -1) {
+            return d.substring(11, 16);
+        }
+
+        return d;
+    }
+
+    function getPlatform(platform) {
+        if (!platform) return "-";
+
+        if (platform.type === "known" && platform.number) {
+            return platform.number;
+        }
+
+        return "-";
+    }
+
+    function getEstimate(estimate, scheduled) {
+        if (!estimate) {
+            return {
+                text:"NO INFORMATION",
+                className:"unknown",
+                reason:""
+            };
+        }
+
+        if (estimate.type === "cancelled") {
+            return {
+                text:"CANCELLED",
+                className:"cancelled",
+                reason:"Service cancelled"
+            };
+        }
+
+        if (estimate.type === "delayed_no_estimate") {
+            return {
+                text:"DELAYED",
+                className:"delayed",
+                reason:"No revised time currently available"
+            };
+        }
+
+        if (estimate.type === "no_information") {
+            return {
+                text:"NO INFORMATION",
+                className:"unknown",
+                reason:""
+            };
+        }
+
+        if (estimate.type === "actual") {
+            return {
+                text:"ACTUAL " + getTime(estimate.at),
+                className:"on-time",
+                reason:""
+            };
+        }
+
+        if (estimate.type === "forecast") {
+            var expected = getTime(estimate.at);
+            var planned = getTime(scheduled);
+
+            if (expected !== planned) {
+                return {
+                    text:"EXPECTED " + expected,
+                    className:"delayed",
+                    reason:""
+                };
+            }
+
+            return {
+                text:"ON TIME",
+                className:"on-time",
+                reason:""
+            };
+        }
+
+        return {
+            text:"NO INFORMATION",
+            className:"unknown",
+            reason:""
+        };
+    }
+
+    function addCell(row, className, value) {
+        var cell = document.createElement("td");
+        cell.className = className || "";
+        cell.textContent = value || "-";
+        row.appendChild(cell);
+        return cell;
+    }
+
+    function render() {
+        var body = document.getElementById("rows");
+        body.innerHTML = "";
+
+        var total = Math.max(1, Math.ceil(services.length / 6));
+        var slice = services.slice(page * 6, page * 6 + 6);
+
+        if (slice.length === 0) {
+            var emptyRow = document.createElement("tr");
+            var emptyCell = document.createElement("td");
+
+            emptyCell.colSpan = 4;
+            emptyCell.className = "message";
+            emptyCell.textContent =
+                boardMode === "arrivals"
+                ? "No recent actual arrivals were returned for this station."
+                : "No departure information is currently available.";
+
+            emptyRow.appendChild(emptyCell);
+            body.appendChild(emptyRow);
+        }
+
+        for (var i = 0; i < slice.length; i++) {
+            var s = slice[i];
+            var row = document.createElement("tr");
+
+            var status = s.boardStatus || {
+                text:"NO INFORMATION",
+                className:"unknown",
+                reason:""
+            };
+
+            addCell(row, "time", s.displayTime);
+            addCell(row, "", s.displayRoute);
+            addCell(row, "platform", s.displayPlatform);
+
+            var statusCell = document.createElement("td");
+
+            var statusSpan = document.createElement("span");
+            statusSpan.className = "status " + status.className;
+            statusSpan.textContent = status.text;
+
+            var reasonSpan = document.createElement("span");
+            reasonSpan.className = "reason";
+            reasonSpan.textContent = status.reason || "";
+
+            statusCell.appendChild(statusSpan);
+            statusCell.appendChild(reasonSpan);
+            row.appendChild(statusCell);
+
+            body.appendChild(row);
+        }
+
+        document.getElementById("pageLabel").innerHTML =
+            "PAGE " + (page + 1) + " / " + total;
+
+        document.getElementById("prev").disabled = (page === 0);
+        document.getElementById("next").disabled = (page >= total - 1);
+    }
+
+    function showError(message) {
+        services = [];
+        page = 0;
+        render();
+
+        setFeed("FEED ERROR");
+        setNote(message);
+    }
+
+    function requestData(url, callback) {
+        var xhr = new XMLHttpRequest();
+
+        xhr.open("GET", url, true);
+        xhr.timeout = 20000;
+
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    callback(null, JSON.parse(xhr.responseText));
+                } catch (e) {
+                    callback("Invalid JSON received from train service.");
+                }
+            } else {
+                callback("HTTP error " + xhr.status);
+            }
+        };
+
+        xhr.onerror = function() {
+            callback("Network connection failed. Check your internet connection.");
+        };
+
+        xhr.ontimeout = function() {
+            callback("The train information service timed out.");
+        };
+
+        xhr.send();
+    }
+
+    function loadDepartures() {
+        var code = stations[selected].code;
+
+        var url =
+            "https://api.traini.ac/v1/departures/" +
+            encodeURIComponent(code) +
+            "?limit=30";
+
+        requestData(url, function(error, result) {
+            if (error) {
+                showError(error);
+                return;
+            }
+
+            if (result.type === "error") {
+                showError(result.error.message || "Train service returned an error.");
+                return;
+            }
+
+            services = [];
+
+            for (var i = 0; i < result.data.length; i++) {
+                var train = result.data[i];
+
+                if (train.advertised === false) continue;
+
+                var status = getEstimate(
+                    train.departs ? train.departs.estimate : null,
+                    train.departs ? train.departs.scheduled : null
+                );
+
+                services.push({
+                    displayTime:getTime(train.departs && train.departs.scheduled),
+                    displayRoute:train.destination && train.destination.name
+                        ? train.destination.name : "-",
+                    displayPlatform:getPlatform(train.platform),
+                    boardStatus:status
+                });
+            }
+
+            page = 0;
+            render();
+            lastUpdated = new Date();
+
+            if (result.live_data && result.live_data.type === "arriving") {
+                setFeed("LIVE FEED OK");
+                setNote("Updated " + lastUpdated.toLocaleTimeString("en-GB"));
+            } else if (result.live_data && result.live_data.type === "impaired") {
+                setFeed("LIVE FEED IMPAIRED");
+                setNote("Some railway information feeds may be delayed or incomplete.");
+            } else {
+                setFeed("FEED RESPONSE RECEIVED");
+                setNote("Updated " + lastUpdated.toLocaleTimeString("en-GB"));
+            }
+        });
+    }
+
+    function loadArrivals() {
+        var code = stations[selected].code;
+
+        var url =
+            "https://api.traini.ac/v1/stations/" +
+            encodeURIComponent(code) +
+            "/activity?limit=50";
+
+        requestData(url, function(error, result) {
+            if (error) {
+                showError(error);
+                return;
+            }
+
+            if (result.type === "error") {
+                showError(result.error.message || "Train service returned an error.");
+                return;
+            }
+
+            services = [];
+
+            for (var i = 0; i < result.data.length; i++) {
+                var movement = result.data[i];
+
+                if (movement.event !== "arrival") continue;
+
+                var time = movement.time || {};
+                var estimate = time.estimate || {};
+
+                services.push({
+                    displayTime:getTime(estimate.at),
+                    displayRoute:
+                        movement.train && movement.train.headcode
+                        ? "Train " + movement.train.headcode
+                        : "Train movement",
+                    displayPlatform:getPlatform(movement.platform),
+                    boardStatus:{
+                        text:"ARRIVED",
+                        className:"on-time",
+                        reason:time.delay_minutes === null ||
+                               time.delay_minutes === undefined
+                               ? "Actual arrival"
+                               : (time.delay_minutes > 0
+                                  ? time.delay_minutes + " minutes late"
+                                  : time.delay_minutes < 0
+                                    ? Math.abs(time.delay_minutes) + " minutes early"
+                                    : "On time")
+                    }
+                });
+            }
+
+            page = 0;
+            render();
+            lastUpdated = new Date();
+
+            setFeed("ACTUAL ARRIVALS");
+            setNote("Recent arrivals from the last 3 hours. Updated " +
+                    lastUpdated.toLocaleTimeString("en-GB"));
+        });
+    }
+
+    function refreshNow() {
+        if (loading) return;
+
+        loading = true;
+        setFeed("UPDATING...");
+        setNote("Contacting Traini.ac");
+
+        if (boardMode === "arrivals") {
+            loadArrivals();
+        } else {
+            loadDepartures();
+        }
+
+        window.setTimeout(function() {
+            loading = false;
+        }, 1000);
+    }
+
+    function openSettings() {
+        alert(
+            "NorthWestRail live information\n\n" +
+            "Data provider: Traini.ac\n" +
+            "No API key required.\n\n" +
+            "Departures: live departure board.\n" +
+            "Arrivals: actual arrivals reported during the previous three hours.\n\n" +
+            "Information is provided for personal use."
+        );
+    }
+
+    function startAutoRefresh() {
+        if (refreshTimer) {
+            clearInterval(refreshTimer);
+        }
+
+        refreshTimer = setInterval(function() {
+            refreshNow();
+        }, 60000);
+    }
+
+    updateHeadings();
+    render();
+    refreshNow();
+    startAutoRefresh();
+
+</script>
+</body>
+</html>
